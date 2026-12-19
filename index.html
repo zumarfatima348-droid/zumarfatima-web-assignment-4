@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luqman - Assignment 4</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#fff5f5;color:#333}
+.topbar{background:#111;color:white;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;border-top:5px solid #d32f2f}
+.topbar ul{list-style:none;display:flex;gap:16px}
+.topbar ul li a{color:white;text-decoration:none;font-size:13px;font-weight:bold}
+.login{background:#d32f2f;color:white;border:none;padding:8px 16px;border-radius:6px;font-weight:bold}
+.wrap{max-width:1000px;margin:auto;padding:22px 15px;text-align:center}
+.wrap h1{color:#b71c1c;letter-spacing:3px}
+.tabs button{border:none;background:none;padding:8px 14px;border-radius:20px;font-weight:bold;color:#555;cursor:pointer}
+.tabs button.active{background:#d32f2f;color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin:18px 0;text-align:left}
+.card{background:white;border-radius:20px;padding:16px;box-shadow:0 3px 10px rgba(0,0,0,.12);border-bottom:5px solid #d32f2f}
+.circle{width:80px;height:80px;background:#ffebee;border:3px solid #d32f2f;border-radius:50%;margin:auto;display:flex;align-items:center;justify-content:center;font-size:38px}
+.card h3{margin:10px 0 4px;text-align:center}
+.card p{font-size:13px;color:#666;line-height:1.6}
+.add{width:100%;margin-top:10px;background:#d32f2f;color:white;border:none;padding:9px;border-radius:8px;font-weight:bold;cursor:pointer}
+.bullets{list-style:none;text-align:left;max-width:650px;margin:18px auto;background:white;padding:18px 22px;border-radius:20px;border:2px dashed #d32f2f}
+.bullets li{margin:8px 0;padding-left:26px;position:relative}
+.bullets li::before{content:">>";color:#d32f2f;font-weight:bold;position:absolute;left:0}
+.box{background:white;border:3px solid #d32f2f;border-radius:25px;padding:20px;margin:18px auto;max-width:700px;box-shadow:6px 6px 0 #ffcdd2;text-align:left}
+.box h2{color:#b71c1c;margin-bottom:12px}
+.box h3{color:#b71c1c;margin:14px 0 6px}
+input,select{width:100%;padding:10px;margin:7px 0 12px;border:2px solid #d32f2f;border-radius:12px}
+.bigbtn{background:#d32f2f;color:white;border:none;padding:11px 22px;border-radius:20px;font-weight:bold;cursor:pointer}
+.reset{background:white;color:#b71c1c;border:2px solid #d32f2f;padding:11px 22px;border-radius:20px;font-weight:bold;cursor:pointer}
+#subtotal{font-size:18px;font-weight:bold;color:#b71c1c;margin:10px 0}
+.catlist{list-style:none}
+.catlist li{margin:7px 0;padding-left:24px;position:relative}
+.catlist li::before{content:">>";color:#d32f2f;font-weight:bold;position:absolute;left:0}
+.modal{display:none;position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,.6)}
+.modal-box{background:white;border:3px solid #d32f2f;border-radius:25px;max-width:600px;margin:35px auto;padding:22px}
+.close{float:right;font-size:24px;cursor:pointer;color:#b71c1c;font-weight:bold}
+table{width:100%;border-collapse:collapse;margin:12px 0}
+td,th{border:1px solid #d32f2f;padding:8px;text-align:left}
+th{background:#d32f2f;color:white}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <b>Luqman Restaurant</b>
+  <ul>
+    <li><a href="#">HOME</a></li>
+    <li><a href="#">SERVICES</a></li>
+    <li><a href="#">MENU</a></li>
+    <li><a href="#">ORDER</a></li>
+  </ul>
+  <button class="login">LOGIN</button>
+</div>
+
+<div class="wrap">
+  <h1>MENU</h1>
+  <div class="tabs">
+    <button class="active">Burger</button><button>Pizza</button><button>Fries</button>
+    <button>Beverage</button><button>Dessert</button><button>Sauce</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <ul class="bullets">
+    <li>Fresh and tasty food</li>
+    <li>Fast home delivery</li>
+    <li>Discount on Rs. 2000 and Rs. 4000</li>
+  </ul>
+
+  <div class="box">
+    <h2>Part A - Customer Information</h2>
+    <label>Customer Name:</label>
+    <input type="text" id="cname" placeholder="Enter your name">
+    <label>Contact Number:</label>
+    <input type="text" id="contact" placeholder="0300-1234567">
+    <label>Order Type:</label>
+    <select id="otype">
+      <option value="">Select Order Type</option>
+      <option>Dine-in</option>
+      <option>Takeaway</option>
+      <option>Home Delivery</option>
+    </select>
+    <button class="bigbtn" onclick="startOrder()">START ORDER</button>
+  </div>
+
+  <div class="box" id="partB" style="display:none">
+    <h2>Part B - Menu Selection</h2>
+    <div id="menu"></div>
+    <label>Number of Meals (1 to 10):</label>
+    <input type="number" id="qty" value="1" min="1" max="10" onchange="calc()">
+    <p id="subtotal">Live Subtotal: Rs. 0</p>
+    <button class="bigbtn" onclick="placeOrder()">PLACE ORDER</button>
+    <button class="reset" onclick="location.reload()">RESET</button>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <h2 style="color:#b71c1c">Order Summary</h2>
+    <div id="summary"></div>
+    <div id="bill"></div>
+    <p id="confirmMsg" style="font-weight:bold;color:#b71c1c;margin:12px 0"></p>
+    <button class="reset" onclick="closeModal()">MODIFY ORDER</button>
+    <button class="bigbtn" onclick="confirmOrder()">CONFIRM ORDER</button>
+  </div>
+</div>
+
+<script>
+const menuData=[
+ {cat:"Burger", items:[["Zinger Burger",450],["Beef Burger",550],["Chicken Burger",350],["None",0]]},
+ {cat:"Pizza", items:[["Small Pizza",600],["Medium Pizza",950],["Large Pizza",1400],["None",0]]},
+ {cat:"Fries", items:[["Regular Fries",150],["Loaded Fries",350],["Cheese Fries",300],["None",0]]},
+ {cat:"Beverage", items:[["Pepsi",100],["Juice",200],["Shake",300],["None",0]]},
+ {cat:"Dessert", items:[["Ice Cream",250],["Brownie",300],["Cake",350],["None",0]]},
+ {cat:"Sauce", items:[["Garlic Sauce",50],["Mayo Sauce",40],["BBQ Sauce",60],["None",0]]}
+];
+const icons=["🍔","🍕","🍟","🥤","🍰","🥫"];
+const grid=document.getElementById("grid");
+menuData.forEach((m,i)=>{
+  let list=m.items.filter(x=>x[1]>0).map(x=>x[0]+" - Rs. "+x[1]).join("<br>");
+  grid.innerHTML+=`<div class="card"><div class="circle">${icons[i]}</div><h3>${m.cat}</h3><p>${list}</p><button class="add" onclick="document.getElementById('partB').scrollIntoView()">SELECT BELOW +</button></div>`;
+});
+let menuDiv=document.getElementById("menu");
+menuData.forEach((m,i)=>{
+  let html="<h3>"+m.cat+"</h3><ul class='catlist'>";
+  m.items.forEach(it=>{
+    html+='<li><label><input type="radio" name="cat'+i+'" value="'+it[0]+'" data-price="'+it[1]+'" onchange="calc()"> '+it[0]+" - Rs. "+it[1]+"</label></li>";
+  });
+  html+="</ul>";
+  menuDiv.innerHTML+=html;
+});
+function startOrder(){
+  let n=document.getElementById("cname").value.trim();
+  let c=document.getElementById("contact").value.trim();
+  let o=document.getElementById("otype").value;
+  if(!n||!c||!o){alert("Please fill all fields");return;}
+  document.getElementById("partB").style.display="block";
+  calc();
+}
+function calc(){
+  let qty=+document.getElementById("qty").value||1;
+  if(qty<1||qty>10){alert("Meals must be 1 to 10");qty=1;document.getElementById("qty").value=1;}
+  let sum=0;
+  menuData.forEach((m,i)=>{
+    let s=document.querySelector('input[name="cat'+i+'"]:checked');
+    if(s) sum+=+s.dataset.price;
+  });
+  document.getElementById("subtotal").innerText="Live Subtotal: Rs. "+(sum*qty);
+  return sum;
+}
+function placeOrder(){
+  let sum=calc();
+  if(sum==0){alert("Please select at least one item. You selected None in every category.");return;}
+  let qty=+document.getElementById("qty").value||1;
+  let subtotal=sum*qty;
+  let discount= subtotal>=4000?subtotal*0.15:subtotal>=2000?subtotal*0.10:0;
+  let delivery=document.getElementById("otype").value=="Home Delivery"?200:0;
+  let final=subtotal-discount+delivery;
+  document.getElementById("summary").innerHTML="<p><b>Customer:</b> "+document.getElementById("cname").value+" | <b>Contact:</b> "+document.getElementById("contact").value+"</p><p><b>Order Type:</b> "+document.getElementById("otype").value+" | <b>Meals:</b> "+qty+"</p>";
+  let t="<table><tr><th>Category</th><th>Item</th><th>Price</th><th>Total</th></tr>";
+  menuData.forEach((m,i)=>{
+    let s=document.querySelector('input[name="cat'+i+'"]:checked');
+    if(s && +s.dataset.price>0) t+="<tr><td>"+m.cat+"</td><td>"+s.value+"</td><td>"+s.dataset.price+"</td><td>"+(s.dataset.price*qty)+"</td></tr>";
+  });
+  t+="</table>";
+  document.getElementById("bill").innerHTML=t+"<p>Subtotal: Rs. "+subtotal+"</p><p>Discount: -Rs. "+discount+"</p><p>Delivery Charges: Rs. "+delivery+"</p><p><b>Final Payable Amount: Rs. "+final+"</b></p>";
+  document.getElementById("modal").style.display="block";
+  document.getElementById("confirmMsg").innerText="";
+}
+function closeModal(){document.getElementById("modal").style.display="none";}
+function confirmOrder(){document.getElementById("confirmMsg").innerText="Order Confirmed! Thank you for ordering.";}
+</script>
+</body>
+</html>
